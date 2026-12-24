@@ -2,6 +2,8 @@
 
 A lightweight Chrome extension (Manifest V3) that automates sequential **720p · 9:16** image-to-video generation and downloading on `https://vibes.ai/`.
 
+> **Live Preview & ZIP Download:** https://alphatab435.github.io/vibes-ai-automation/
+
 > **Folder to load in Chrome:** `public/extension/`
 
 ---
