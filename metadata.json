@@ -1,0 +1,6 @@
+{
+  "name": "Vibes Batch",
+  "description": "Hands-free Chrome extension for sequential 720p image-to-video batch automation on vibes.ai with fixed scene numbering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vibes Batch</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Vibes Batch</div>
+      <div class="tab-status" id="tabStatus" data-ok="false">Checking tab…</div>
+    </header>
+
+    <main class="container">
+      <!-- Batch Inputs -->
+      <section class="section" id="setupSection">
+        <div class="section-head">
+          <h2>Images</h2>
+          <div class="inline-actions">
+            <button type="button" class="link-btn" id="sortNatural">Natural</button>
+            <span class="sep">·</span>
+            <button type="button" class="link-btn" id="sortAZ">A–Z</button>
+            <span class="sep">·</span>
+            <button type="button" class="link-btn" id="sortZA">Z–A</button>
+            <span class="sep">·</span>
+            <button type="button" class="link-btn danger-link" id="clearImages">Clear</button>
+          </div>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="imageInput">
+          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
+          <span class="dropzone-title">Drop images here or click to browse</span>
+          <span class="dropzone-sub" id="imageCountLabel">0 images selected · JPG, PNG, WebP</span>
+        </label>
+
+        <div class="section-head" style="margin-top: 16px;">
+          <h2>Prompts</h2>
+          <div class="inline-actions">
+            <select id="splitMode" class="mini-select" aria-label="Prompt separator">
+              <option value="line">1 per line</option>
+              <option value="blank">Blank line</option>
+            </select>
+            <label class="link-btn" for="promptFileInput">Import .txt</label>
+            <input type="file" id="promptFileInput" accept=".txt,text/plain" hidden />
+            <span class="sep">·</span>
+            <button type="button" class="link-btn danger-link" id="clearPrompts">Clear</button>
+          </div>
+        </div>
+
+        <textarea
+          id="promptsInput"
+          class="prompts-box"
+          rows="4"
+          placeholder="Paste all motion prompts here (one per line, matching your image order)…"
+        ></textarea>
+        <div class="field-meta" id="promptCountLabel">0 prompts</div>
+      </section>
+
+      <!-- Output & Timing Settings -->
+      <section class="section">
+        <div class="section-head">
+          <h2>Output &amp; Timing</h2>
+          <span class="quiet-meta">720p · 9:16 · Clip #1</span>
+        </div>
+
+        <div class="grid-3">
+          <label class="field">
+            <span>Prefix</span>
+            <input type="text" id="prefixInput" placeholder="scene_" />
+          </label>
+          <label class="field">
+            <span>Postfix</span>
+            <input type="text" id="postfixInput" placeholder="" />
+          </label>
+          <label class="field">
+            <span>Delay (s)</span>
+            <input type="number" id="delayInput" min="0" max="600" step="1" value="15" />
+          </label>
+        </div>
+
+        <div class="grid-2" style="margin-top: 10px;">
+          <label class="field">
+            <span>Subfolder (optional)</span>
+            <input type="text" id="subfolderInput" placeholder="vibes-batch" />
+          </label>
+          <div class="field">
+            <span>Retry failed gen</span>
+            <div class="segmented" role="group" aria-label="Auto retry failed generations">
+              <button type="button" class="seg-btn active" data-retry="0">0× (Manual)</button>
+              <button type="button" class="seg-btn" data-retry="1">1× Auto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-line">
+          <span>Sample filenames:</span>
+          <code class="mono" id="filenamePreview">1.mp4, 2.mp4, 3.mp4</code>
+        </div>
+      </section>
+
+      <!-- Validation Banner -->
+      <div class="validation-box hidden" id="validationBox" role="alert"></div>
+
+      <!-- Run Controls & Progress -->
+      <section class="run-bar">
+        <div class="run-buttons">
+          <button type="button" class="btn btn-primary" id="startBtn" disabled>Start Batch</button>
+          <button type="button" class="btn btn-secondary hidden" id="pauseBtn">Pause</button>
+          <button type="button" class="btn btn-danger hidden" id="stopBtn">Stop</button>
+          <button type="button" class="btn btn-secondary hidden" id="retryFailedBtn">Retry Failed</button>
+        </div>
+        <div class="run-meta">
+          <span class="mono" id="totalTimer">00:00</span>
+          <span class="sep">·</span>
+          <span id="summaryText">Ready</span>
+        </div>
+      </section>
+
+      <div class="notice hidden" id="noticeBar"></div>
+
+      <!-- Pairing Queue -->
+      <section class="section">
+        <div class="section-head">
+          <h2>Queue</h2>
+          <span class="quiet-meta" id="pairCountMeta">0 pairs · drag rows to reorder</span>
+        </div>
+        <div id="queueList" class="queue-list">
+          <div class="empty-state">
+            Add your scene images and paste matching prompts to preview the paired queue.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
