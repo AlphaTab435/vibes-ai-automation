@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alphatab435.github.io/vibes-ai-automation/sitemap.xml

@@ -1,0 +1,28 @@
+# Vibes Batch
+
+> Free, open-source Chrome extension (Manifest V3) to automate bulk 720p (9:16) image-to-video generation and downloads on Meta Vibes (vibes.ai).
+
+- Website & Interactive Preview: https://alphatab435.github.io/vibes-ai-automation/
+- Source Repository: https://github.com/alphatab435/vibes-ai-automation
+- Extension Folder (Load Unpacked in Chrome): `public/extension/`
+
+## Key Features
+- Batch upload images (JPG, PNG, WebP) with Natural, A-Z, and Z-A sorting, drag-to-reorder, and one-click removal.
+- Batch paste prompts or import a `.txt` file (`1 per line` or `Blank line` separated), paired 1-to-1 with images.
+- Reactive pre-submit validation checking active `vibes.ai/projects/...` tab, image-to-prompt count parity, and empty prompts.
+- Fixed scene numbering: output filenames lock to pair position (`[prefix]{sceneNumber}[postfix].mp4`) so a failed #2 never renumbers #3 to `2.mp4`.
+- Strictly sequential processing (1 video at a time) at 720p · 9:16 (Clip #1 only) with configurable delay (default 15 seconds).
+- Auto-retry policy: 1 automatic retry for transient upload/network/download glitches; `0x` (manual default) or `1x` toggle for failed generations.
+- Safe tab switching: pins the vibes.ai project tab and prevents Chrome tab discarding during a run.
+- Pause, resume, stop, total elapsed timer, per-row live/final duration timer, per-row Retry, and Retry Failed.
+
+## Privacy & Security
+- No API keys, passwords, cookies, or personal tokens are requested, stored, or hardcoded.
+- All requests execute same-origin inside the user's authenticated `vibes.ai` tab using existing Chrome session cookies (`credentials: "include"`).
+- No analytics, tracking, or third-party servers. Only communicates with `https://vibes.ai/*` and `https://*.fbcdn.net/*`.
+
+## Install in Chrome
+1. Download the ZIP from the website above (or clone the repository).
+2. Open `chrome://extensions/` and enable **Developer mode**.
+3. Click **Load unpacked** and select `public/extension/` (or the extracted `vibes-batch-extension` folder containing `manifest.json`).
+4. Pin **Vibes Batch**, open a project on `https://vibes.ai/projects/...`, and launch the Side Panel.

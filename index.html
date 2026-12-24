@@ -3,18 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vibes Batch — Chrome Extension & Queue Workbench</title>
+    <title>Vibes Batch – Bulk Image-to-Video Automation for vibes.ai</title>
     <meta
       name="description"
-      content="Hands-free Chrome extension for sequential 720p image-to-video batch automation on vibes.ai with fixed scene numbering."
+      content="Free Chrome extension to automate bulk 720p image-to-video generation and downloads on Meta Vibes (vibes.ai). Batch upload images, queue prompts, and run hands-free."
     />
-    <meta property="og:title" content="Vibes Batch — Chrome Extension & Queue Workbench" />
+    <meta
+      name="keywords"
+      content="vibes.ai automation, meta vibes chrome extension, bulk image to video, auto vibes, batch video generator, vibes.ai batch download, ai video automation"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://alphatab435.github.io/vibes-ai-automation/" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vibes Batch" />
+    <meta property="og:url" content="https://alphatab435.github.io/vibes-ai-automation/" />
+    <meta property="og:title" content="Vibes Batch – Bulk Image-to-Video Automation for vibes.ai" />
     <meta
       property="og:description"
-      content="Hands-free Chrome extension for sequential 720p image-to-video batch automation on vibes.ai with fixed scene numbering."
+      content="Free Chrome extension to automate bulk 720p image-to-video generation and downloads on Meta Vibes (vibes.ai). Batch upload images, queue prompts, and run hands-free."
     />
-    <meta property="og:type" content="website" />
+
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vibes Batch – Bulk Image-to-Video Automation for vibes.ai" />
+    <meta
+      name="twitter:description"
+      content="Free Chrome extension to automate bulk 720p image-to-video generation and downloads on Meta Vibes (vibes.ai). Batch upload images, queue prompts, and run hands-free."
+    />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Vibes Batch",
+        "url": "https://alphatab435.github.io/vibes-ai-automation/",
+        "downloadUrl": "https://github.com/alphatab435/vibes-ai-automation",
+        "applicationCategory": "BrowserApplication",
+        "applicationSubCategory": "Chrome Extension (Manifest V3)",
+        "operatingSystem": "Chrome, Edge, Brave (Windows, macOS, Linux)",
+        "description": "Free open-source Chrome extension to automate sequential 720p image-to-video batch generation and downloads on Meta Vibes (vibes.ai) with fixed scene numbering.",
+        "featureList": [
+          "Batch image upload with Natural, A-Z, and Z-A sorting and drag-to-reorder",
+          "Batch prompt paste or .txt file import paired 1-to-1 with images",
+          "Reactive validation before starting the queue",
+          "Fixed scene numbering with custom prefix, postfix, and subfolder",
+          "Sequential 720p 9:16 Clip #1 generation with configurable delay",
+          "Pause, resume, stop, live timers, per-row retry, and Retry Failed",
+          "Zero stored credentials; runs locally using active browser session cookies"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,6 +71,22 @@
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 720px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif; color: #0f172a; line-height: 1.6;">
+        <h1>Vibes Batch – Bulk Image-to-Video Automation for vibes.ai</h1>
+        <p>Free open-source Chrome extension (Manifest V3) that automates sequential 720p (9:16) image-to-video generation and downloads on Meta Vibes (vibes.ai).</p>
+        <h2>Key Features</h2>
+        <ul>
+          <li>Batch upload images (JPG, PNG, WebP) with Natural, A–Z, and Z–A sorting, manual drag-to-reorder, and one-click removal.</li>
+          <li>Paste prompts or import a .txt file (1 per line or blank-line separated), paired 1-to-1 with images.</li>
+          <li>Fixed scene numbering with custom prefix, postfix, and optional subfolder (failed scene #2 never renumbers #3 to 2.mp4).</li>
+          <li>Sequential execution with editable delay (default 15s), pause/resume/stop, live timers, and per-row retry.</li>
+          <li>No API keys or cookies stored — runs locally inside your open vibes.ai tab.</li>
+        </ul>
+        <h2>Install in Chrome</h2>
+        <p>Clone or download the repository at <a href="https://github.com/alphatab435/vibes-ai-automation">github.com/alphatab435/vibes-ai-automation</a>, open chrome://extensions, enable Developer mode, click Load unpacked, and select <code>public/extension/</code>.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
