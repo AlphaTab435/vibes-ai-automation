@@ -74,22 +74,27 @@
             <input type="text" id="postfixInput" placeholder="" />
           </label>
           <label class="field">
+            <span>Start #</span>
+            <input type="number" id="startNumberInput" min="1" step="1" value="1" />
+          </label>
+        </div>
+
+        <div class="grid-sub-delay" style="margin-top: 10px;">
+          <label class="field">
+            <span>Subfolder (optional)</span>
+            <input type="text" id="subfolderInput" placeholder="vibes-batch" />
+          </label>
+          <label class="field">
             <span>Delay (s)</span>
             <input type="number" id="delayInput" min="0" max="600" step="1" value="15" />
           </label>
         </div>
 
-        <div class="grid-2" style="margin-top: 10px;">
-          <label class="field">
-            <span>Subfolder (optional)</span>
-            <input type="text" id="subfolderInput" placeholder="vibes-batch" />
-          </label>
-          <div class="field">
-            <span>Retry failed gen</span>
-            <div class="segmented" role="group" aria-label="Auto retry failed generations">
-              <button type="button" class="seg-btn active" data-retry="0">0× (Manual)</button>
-              <button type="button" class="seg-btn" data-retry="1">1× Auto</button>
-            </div>
+        <div class="field" style="margin-top: 10px;">
+          <span>Retry failed gen</span>
+          <div class="segmented" role="group" aria-label="Auto retry failed generations">
+            <button type="button" class="seg-btn active" data-retry="0">0× (Manual)</button>
+            <button type="button" class="seg-btn" data-retry="1">1× Auto</button>
           </div>
         </div>
 

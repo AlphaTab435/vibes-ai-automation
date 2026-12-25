@@ -11,6 +11,7 @@ const state = {
   splitMode: "line",
   prefix: "",
   postfix: "",
+  startNumber: 1,
   subfolder: "",
   delaySeconds: 15,
   autoRetryGen: 0, // 0 default (manual retry) or 1 (auto retry once)
@@ -44,6 +45,7 @@ const els = {
   promptCountLabel: document.getElementById("promptCountLabel"),
   prefixInput: document.getElementById("prefixInput"),
   postfixInput: document.getElementById("postfixInput"),
+  startNumberInput: document.getElementById("startNumberInput"),
   delayInput: document.getElementById("delayInput"),
   subfolderInput: document.getElementById("subfolderInput"),
   filenamePreview: document.getElementById("filenamePreview"),
@@ -101,6 +103,7 @@ function persistSettings() {
     vbSettings: {
       prefix: state.prefix,
       postfix: state.postfix,
+      startNumber: state.startNumber,
       subfolder: state.subfolder,
       delaySeconds: state.delaySeconds,
       autoRetryGen: state.autoRetryGen,
@@ -117,6 +120,8 @@ function loadSettings() {
       if (s) {
         state.prefix = s.prefix || "";
         state.postfix = s.postfix || "";
+        state.startNumber =
+          Number.isInteger(s.startNumber) && s.startNumber >= 1 ? s.startNumber : 1;
         state.subfolder = s.subfolder || "";
         state.delaySeconds = Number.isFinite(s.delaySeconds) ? s.delaySeconds : 15;
         state.autoRetryGen = s.autoRetryGen === 1 ? 1 : 0;
@@ -124,6 +129,7 @@ function loadSettings() {
       }
       els.prefixInput.value = state.prefix;
       els.postfixInput.value = state.postfix;
+      els.startNumberInput.value = String(state.startNumber);
       els.subfolderInput.value = state.subfolder;
       els.delayInput.value = String(state.delaySeconds);
       els.splitMode.value = state.splitMode;
@@ -212,7 +218,7 @@ function getDraftPairs() {
   const pairs = [];
   for (let i = 0; i < maxLen; i++) {
     pairs.push({
-      sceneNumber: i + 1,
+      sceneNumber: state.startNumber + i,
       image: state.images[i] || null,
       prompt: prompts[i] || "",
       status: "waiting",
@@ -253,6 +259,9 @@ function getValidationErrors() {
   if (state.delaySeconds < 0 || !Number.isFinite(state.delaySeconds)) {
     errors.push("Delay must be 0 seconds or higher.");
   }
+  if (!Number.isInteger(state.startNumber) || state.startNumber < 1) {
+    errors.push("Start # must be a whole number of 1 or higher.");
+  }
   return errors;
 }
 
@@ -274,7 +283,9 @@ function render() {
 
   els.imageCountLabel.textContent = `${state.images.length} image(s) selected · JPG, PNG, WebP`;
   els.promptCountLabel.textContent = `${prompts.length} prompt(s)`;
-  els.filenamePreview.textContent = [1, 2, 3].map((n) => buildFilename(n)).join(", ");
+  els.filenamePreview.textContent = [0, 1, 2]
+    .map((offset) => buildFilename(state.startNumber + offset))
+    .join(", ");
 
   const activeRows = isLocked || state.items.length > 0 ? state.items : getDraftPairs();
   const validationErrors = isLocked ? [] : getValidationErrors();
@@ -837,6 +848,13 @@ els.prefixInput.addEventListener("input", () => {
 });
 els.postfixInput.addEventListener("input", () => {
   state.postfix = els.postfixInput.value;
+  persistSettings();
+  render();
+});
+els.startNumberInput.addEventListener("input", () => {
+  const parsed = Math.floor(Number(els.startNumberInput.value));
+  state.startNumber = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+  state.items = [];
   persistSettings();
   render();
 });

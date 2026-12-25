@@ -27,6 +27,7 @@ interface QueueWorkbenchProps {
 const DEFAULT_SETTINGS: BatchSettings = {
   prefix: 'scene_',
   postfix: '',
+  startNumber: 1,
   subfolder: '',
   delaySeconds: 15,
   autoRetryGen: 0,
@@ -66,7 +67,7 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
   const draftPairs = useMemo<QueueRow[]>(() => {
     const maxLen = Math.max(images.length, prompts.length);
     return Array.from({ length: maxLen }, (_, idx) => ({
-      sceneNumber: idx + 1,
+      sceneNumber: settings.startNumber + idx,
       image: images[idx] || null,
       prompt: prompts[idx] || '',
       status: 'waiting',
@@ -74,7 +75,7 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
       startedAt: null,
       endedAt: null,
     }));
-  }, [images, prompts]);
+  }, [images, prompts, settings.startNumber]);
 
   const activeRows = isLocked || runItems.length > 0 ? runItems : draftPairs;
 
@@ -235,7 +236,7 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
 
       const row = baseRows[idx];
       const shouldFail =
-        !onlyIndices && simulateFailTwo && row.sceneNumber === 2 && settings.autoRetryGen === 0;
+        !onlyIndices && simulateFailTwo && idx === 1 && settings.autoRetryGen === 0;
 
       updateRow(idx, { status: 'uploading', error: '', startedAt: Date.now(), endedAt: null });
       await sleepStep(750);
@@ -564,6 +565,38 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
                 />
               </label>
               <label className="block text-xs font-medium text-slate-600">
+                Start #
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={settings.startNumber}
+                  onChange={(e) => {
+                    const parsed = Math.floor(Number(e.target.value));
+                    setSettings((s) => ({
+                      ...s,
+                      startNumber: Number.isFinite(parsed) && parsed >= 1 ? parsed : 1,
+                    }));
+                    setRunItems([]);
+                  }}
+                  disabled={isLocked}
+                  className="mt-1 w-full rounded-md border border-slate-200 px-2 py-1.5 font-mono text-xs tabular-nums text-slate-900 focus:border-blue-600 focus:outline-2 focus:outline-blue-100 disabled:bg-slate-50"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-[1fr_76px] gap-2.5">
+              <label className="block text-xs font-medium text-slate-600">
+                Subfolder (optional)
+                <input
+                  type="text"
+                  value={settings.subfolder}
+                  onChange={(e) => setSettings((s) => ({ ...s, subfolder: e.target.value }))}
+                  placeholder="my-project"
+                  className="mt-1 w-full rounded-md border border-slate-200 px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-2 focus:outline-blue-100"
+                />
+              </label>
+              <label className="block text-xs font-medium text-slate-600">
                 Delay (s)
                 <input
                   type="number"
@@ -581,46 +614,35 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
               </label>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <label className="block text-xs font-medium text-slate-600">
-                Subfolder (optional)
-                <input
-                  type="text"
-                  value={settings.subfolder}
-                  onChange={(e) => setSettings((s) => ({ ...s, subfolder: e.target.value }))}
-                  placeholder="my-project"
-                  className="mt-1 w-full rounded-md border border-slate-200 px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-2 focus:outline-blue-100"
-                />
-              </label>
-
-              <div className="text-xs font-medium text-slate-600">
-                <span>Retry failed gen</span>
-                <div className="mt-1 grid grid-cols-2 gap-1 rounded-md border border-slate-200 bg-slate-100 p-0.5">
-                  {([0, 1] as const).map((val) => {
-                    const active = settings.autoRetryGen === val;
-                    return (
-                      <button
-                        key={val}
-                        type="button"
-                        onClick={() => setSettings((s) => ({ ...s, autoRetryGen: val }))}
-                        className={`rounded py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-white text-slate-900 shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        {val === 0 ? '0× Manual' : '1× Auto'}
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="text-xs font-medium text-slate-600">
+              <span>Retry failed gen</span>
+              <div className="mt-1 grid grid-cols-2 gap-1 rounded-md border border-slate-200 bg-slate-100 p-0.5">
+                {([0, 1] as const).map((val) => {
+                  const active = settings.autoRetryGen === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setSettings((s) => ({ ...s, autoRetryGen: val }))}
+                      className={`rounded py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {val === 0 ? '0× Manual' : '1× Auto'}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
               <span>Preview:</span>
               <span className="truncate font-mono text-slate-900">
-                {[1, 2, 3].map((n) => buildFilename(n, settings)).join(', ')}
+                {[0, 1, 2]
+                  .map((offset) => buildFilename(settings.startNumber + offset, settings))
+                  .join(', ')}
               </span>
             </div>
 

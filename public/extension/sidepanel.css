@@ -218,6 +218,12 @@ html, body {
   gap: 8px;
 }
 
+.grid-sub-delay {
+  display: grid;
+  grid-template-columns: 1fr 78px;
+  gap: 8px;
+}
+
 .field {
   display: flex;
   flex-direction: column;

@@ -32,6 +32,7 @@ export interface QueueRow {
 export interface BatchSettings {
   prefix: string;
   postfix: string;
+  startNumber: number;
   subfolder: string;
   delaySeconds: number;
   autoRetryGen: 0 | 1;

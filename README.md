@@ -42,6 +42,7 @@ Output is fixed to **720p · 9:16 · Clip #1 only**, run **1 video at a time**. 
 | :--- | :--- | :--- |
 | **Prefix** | *(empty)* | Text added before the scene number (e.g. `scene_` → `scene_1.mp4`). |
 | **Postfix** | *(empty)* | Text added after the scene number (e.g. `_v1` → `scene_1_v1.mp4`). |
+| **Start #** | `1` | Starting number for output filenames (e.g. set to `4` for scenes 4–10 → `scene_4.mp4` … `scene_10.mp4`). |
 | **Subfolder** | *(empty)* | Optional subfolder inside Chrome's Downloads folder (e.g. `my-video/scene_1.mp4`). |
 | **Delay (s)** | `15` | Seconds to wait after one item finishes before starting the next. |
 | **Retry failed gen** | `0× (Manual)` | `0×`: mark failed right away for manual retry. `1× Auto`: retry a failed generation once automatically. *(Transient upload, network, and download errors always retry once automatically.)* |
