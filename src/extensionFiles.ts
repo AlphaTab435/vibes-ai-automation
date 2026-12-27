@@ -48,6 +48,7 @@ export const EXTENSION_TEXT_FILES: ExtensionFileEntry[] = [
 
 const EXTENSION_BINARY_FILES = [
   'icons/icon16.png',
+  'icons/icon32.png',
   'icons/icon48.png',
   'icons/icon128.png',
 ];

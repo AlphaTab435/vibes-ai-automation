@@ -68,7 +68,7 @@ export function ExtensionFilesView() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
         <aside className="rounded-lg border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-4 py-3 text-xs font-semibold text-slate-700">
-            Package files · 7 source + 3 icons
+            Package files · 7 source + 4 icons
           </div>
           <ul className="divide-y divide-slate-100">
             {EXTENSION_TEXT_FILES.map((file) => {
