@@ -20,15 +20,13 @@ chrome.action.onClicked.addListener(async (tab) => {
   }
 });
 
-// Override server Content-Disposition filename with our fixed scene number path
+// Override server Content-Disposition filename only for downloads started by this extension
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+  if (item.byExtensionId !== chrome.runtime.id) return;
   const mapped = pendingDownloadFilenames.get(item.id);
-  if (mapped) {
-    pendingDownloadFilenames.delete(item.id);
-    suggest({ filename: mapped, conflictAction: "uniquify" });
-    return;
-  }
-  suggest();
+  if (!mapped) return;
+  pendingDownloadFilenames.delete(item.id);
+  suggest({ filename: mapped, conflictAction: "uniquify" });
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
