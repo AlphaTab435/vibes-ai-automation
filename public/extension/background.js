@@ -1,8 +1,7 @@
 // Vibes Batch — Background Service Worker (Manifest V3)
-// Opens the Side Panel on toolbar click and enforces exact scene-numbered
-// download filenames (overriding vibes.ai's Content-Disposition filename).
-
-const pendingDownloadFilenames = new Map();
+// Opens the Side Panel on toolbar click and runs native chrome.downloads.download()
+// with the exact scene-numbered filename — intentionally WITHOUT registering
+// chrome.downloads.onDeterminingFilename so it can never conflict with other extensions.
 
 chrome.runtime.onInstalled.addListener(() => {
   if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
@@ -18,15 +17,6 @@ chrome.action.onClicked.addListener(async (tab) => {
   } catch (err) {
     console.warn("Unable to open side panel:", err);
   }
-});
-
-// Override server Content-Disposition filename only for downloads started by this extension
-chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
-  if (item.byExtensionId !== chrome.runtime.id) return;
-  const mapped = pendingDownloadFilenames.get(item.id);
-  if (!mapped) return;
-  pendingDownloadFilenames.delete(item.id);
-  suggest({ filename: mapped, conflictAction: "uniquify" });
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -54,11 +44,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           });
           return;
         }
-        pendingDownloadFilenames.set(downloadId, filename);
         waitForDownload(downloadId)
           .then((result) => sendResponse(result))
           .catch((err) => {
-            pendingDownloadFilenames.delete(downloadId);
             sendResponse({ ok: false, error: err?.message || "Download failed." });
           });
       }
@@ -82,7 +70,6 @@ function waitForDownload(downloadId, timeoutMs = 180000) {
       if (settled) return;
       settled = true;
       cleanup();
-      pendingDownloadFilenames.delete(downloadId);
       reject(new Error("Download timed out."));
     }, timeoutMs);
 
@@ -92,13 +79,11 @@ function waitForDownload(downloadId, timeoutMs = 180000) {
         if (settled) return;
         settled = true;
         cleanup();
-        pendingDownloadFilenames.delete(downloadId);
         resolve({ ok: true, downloadId });
       } else if (delta.state.current === "interrupted") {
         if (settled) return;
         settled = true;
         cleanup();
-        pendingDownloadFilenames.delete(downloadId);
         const reason = delta.error?.current || "INTERRUPTED";
         reject(new Error(`Download interrupted (${reason}).`));
       }
@@ -113,12 +98,10 @@ function waitForDownload(downloadId, timeoutMs = 180000) {
       if (info.state === "complete") {
         settled = true;
         cleanup();
-        pendingDownloadFilenames.delete(downloadId);
         resolve({ ok: true, downloadId });
       } else if (info.state === "interrupted") {
         settled = true;
         cleanup();
-        pendingDownloadFilenames.delete(downloadId);
         reject(new Error(`Download interrupted (${info.error || "INTERRUPTED"}).`));
       }
     });

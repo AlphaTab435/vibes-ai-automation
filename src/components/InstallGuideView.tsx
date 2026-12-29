@@ -135,9 +135,9 @@ export function InstallGuideView({ onDownloadZip, isZipping }: InstallGuideViewP
           </p>
         </div>
         <div>
-          <h3 className="font-semibold text-slate-900">Download Override</h3>
+          <h3 className="font-semibold text-slate-900">Conflict-Free Downloads</h3>
           <p className="mt-1 text-slate-600">
-            Uses <span className="font-mono text-slate-900">chrome.downloads.onDeterminingFilename</span> to replace server filenames with your exact prefix, scene number, and postfix.
+            Passes your prefix, scene number, and postfix directly to <span className="font-mono text-slate-900">chrome.downloads.download()</span> without a global filename listener, so it never collides with other extensions.
           </p>
         </div>
       </section>

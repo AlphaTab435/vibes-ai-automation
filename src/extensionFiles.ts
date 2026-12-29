@@ -12,7 +12,7 @@ export const EXTENSION_TEXT_FILES: ExtensionFileEntry[] = [
     path: 'background.js',
     label: 'background.js',
     language: 'javascript',
-    description: 'Service worker enforcing exact scene-numbered download filenames.',
+    description: 'Service worker opening the side panel and running conflict-free downloads.',
   },
   {
     path: 'vibes-runner.js',
