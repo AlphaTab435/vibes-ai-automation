@@ -21,9 +21,16 @@ export function TopBar({ activeTab, onSelectTab, onDownloadZip, isZipping }: Top
         <button
           type="button"
           onClick={() => onSelectTab('queue')}
-          className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-4 rounded"
+          className="inline-flex items-center gap-2 font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-4 rounded"
         >
-          Vibes Batch
+          <img
+            src="./extension/icons/icon32.png"
+            alt=""
+            width={22}
+            height={22}
+            className="h-[22px] w-[22px] rounded-md object-contain"
+          />
+          <span>Vibes Batch</span>
         </button>
 
         <nav className="flex items-center gap-6" aria-label="Primary navigation">

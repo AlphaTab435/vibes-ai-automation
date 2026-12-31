@@ -11,6 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import type { BatchImage, BatchSettings, QueueRow, RowStatus, SortMode, SplitMode } from '../types';
+import { OverviewFaqSection } from './OverviewFaqSection';
 import {
   buildFilename,
   formatDuration,
@@ -48,12 +49,14 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
   const [tickNow, setTickNow] = useState(Date.now());
   const [runStartedAt, setRunStartedAt] = useState<number | null>(null);
   const [runElapsedMs, setRunElapsedMs] = useState(0);
+  const [resetArmed, setResetArmed] = useState(false);
 
   const stopRef = useRef(false);
   const pausedRef = useRef(false);
   const pausedAtRef = useRef<number | null>(null);
   const pausedAccumRef = useRef(0);
   const pauseResolversRef = useRef<Array<() => void>>([]);
+  const resetTimerRef = useRef<number | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const promptFileRef = useRef<HTMLInputElement>(null);
 
@@ -108,6 +111,7 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
     return () => {
       stopRef.current = true;
       pauseResolversRef.current.splice(0).forEach((fn) => fn());
+      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
     };
   }, []);
 
@@ -724,6 +728,46 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
                   <span>Retry Failed ({summary.failed})</span>
                 </button>
               )}
+
+              {!isLocked && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!resetArmed) {
+                      setResetArmed(true);
+                      if (resetTimerRef.current) window.clearTimeout(resetTimerRef.current);
+                      resetTimerRef.current = window.setTimeout(() => setResetArmed(false), 4000);
+                      return;
+                    }
+                    if (resetTimerRef.current) {
+                      window.clearTimeout(resetTimerRef.current);
+                      resetTimerRef.current = null;
+                    }
+                    setResetArmed(false);
+                    images.forEach((img) => !img.isSample && URL.revokeObjectURL(img.url));
+                    setImages([]);
+                    setPromptsRaw('');
+                    setSettings(DEFAULT_SETTINGS);
+                    setRunItems([]);
+                    setRunStatus('idle');
+                    setRunStartedAt(null);
+                    setRunElapsedMs(0);
+                    setDelayRemaining(0);
+                    setSimulateFailTwo(true);
+                    pausedRef.current = false;
+                    pausedAtRef.current = null;
+                    pausedAccumRef.current = 0;
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    resetArmed
+                      ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{resetArmed ? 'Confirm Reset?' : 'Reset'}</span>
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2.5 text-xs text-slate-500 tabular-nums">
@@ -906,6 +950,8 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
           </div>
         </div>
       </div>
+
+      <OverviewFaqSection />
     </div>
   );
 }

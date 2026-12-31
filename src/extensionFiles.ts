@@ -54,7 +54,7 @@ const EXTENSION_BINARY_FILES = [
 ];
 
 export async function fetchExtensionTextFile(filePath: string): Promise<string> {
-  const res = await fetch(`./extension/${filePath}`);
+  const res = await fetch(`./extension/${filePath}`, { cache: 'no-store' });
   if (!res.ok) {
     throw new Error(`Unable to load ${filePath} (HTTP ${res.status}).`);
   }
@@ -72,7 +72,7 @@ export async function buildExtensionZipBlob(): Promise<Blob> {
       root.file(entry.path, content);
     }),
     ...EXTENSION_BINARY_FILES.map(async (binPath) => {
-      const res = await fetch(`./extension/${binPath}`);
+      const res = await fetch(`./extension/${binPath}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`Missing icon asset: ${binPath}`);
       const buf = await res.arrayBuffer();
       root.file(binPath, buf);

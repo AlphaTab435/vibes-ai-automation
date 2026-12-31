@@ -111,9 +111,11 @@
       <section class="run-bar">
         <div class="run-buttons">
           <button type="button" class="btn btn-primary" id="startBtn" disabled>Start Batch</button>
+          <button type="button" class="btn btn-primary hidden" id="resumeRemainingBtn">Resume Remaining</button>
           <button type="button" class="btn btn-secondary hidden" id="pauseBtn">Pause</button>
           <button type="button" class="btn btn-danger hidden" id="stopBtn">Stop</button>
           <button type="button" class="btn btn-secondary hidden" id="retryFailedBtn">Retry Failed</button>
+          <button type="button" class="btn btn-secondary" id="resetBtn" title="Clear images, prompts, queue, timers, and saved settings">Reset</button>
         </div>
         <div class="run-meta">
           <span class="mono" id="totalTimer">00:00</span>

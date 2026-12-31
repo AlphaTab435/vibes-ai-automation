@@ -54,6 +54,7 @@ Output is fixed to **720p · 9:16 · Clip #1 only**, run **1 video at a time**. 
 - Use **Pause / Resume** to temporarily halt, or **Stop** to end the run cleanly.
 - The **total timer** tracks the full run time; each row shows its own **live timer** while active and freezes at the final duration when **Done** or **Failed**.
 - Failed rows display the error reason with a **Retry** button. When paused or finished, **Retry Failed (N)** re-runs only failed pairs using their original scene numbers.
+- Click **Reset** (twice to confirm) to clear loaded images, prompts, queue state, timers, and all saved settings from extension storage.
 - If your session expires (`401`/`403`) or a rate/daily limit is hit (`429`), the queue stops automatically.
 
 ---

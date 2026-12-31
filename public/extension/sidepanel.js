@@ -20,6 +20,7 @@ const state = {
   runStatus: "idle", // idle | running | paused | stopping | completed
   items: [], // snapshot during/after run preserving fixed sceneNumber
   runStartedAt: null,
+  runBaseElapsedMs: 0,
   runElapsedMs: 0,
   pausedAccumMs: 0,
   pausedAt: null,
@@ -51,9 +52,11 @@ const els = {
   filenamePreview: document.getElementById("filenamePreview"),
   validationBox: document.getElementById("validationBox"),
   startBtn: document.getElementById("startBtn"),
+  resumeRemainingBtn: document.getElementById("resumeRemainingBtn"),
   pauseBtn: document.getElementById("pauseBtn"),
   stopBtn: document.getElementById("stopBtn"),
   retryFailedBtn: document.getElementById("retryFailedBtn"),
+  resetBtn: document.getElementById("resetBtn"),
   totalTimer: document.getElementById("totalTimer"),
   summaryText: document.getElementById("summaryText"),
   noticeBar: document.getElementById("noticeBar"),
@@ -63,6 +66,158 @@ const els = {
 
 let tickerInterval = null;
 let pauseWaiters = [];
+let stopWaiters = [];
+let resetArmedTimer = null;
+let workspaceSaveTimer = null;
+
+const WORKSPACE_DB_NAME = "vibes-batch-db";
+const WORKSPACE_STORE = "workspace";
+const WORKSPACE_KEY = "state";
+
+function openWorkspaceDb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+    const req = indexedDB.open(WORKSPACE_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(WORKSPACE_STORE)) {
+        db.createObjectStore(WORKSPACE_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("Failed to open IndexedDB"));
+  });
+}
+
+function buildWorkspaceSnapshot() {
+  const activeStatuses = new Set(["uploading", "generating", "downloading", "delay"]);
+  const serializedImages = state.images.map((img) => ({
+    id: img.id,
+    name: img.name,
+    type: img.type || "image/jpeg",
+    blob: img.file,
+  }));
+  const serializedItems = state.items.map((item) => ({
+    sceneNumber: item.sceneNumber,
+    imageId: item.image?.id || null,
+    prompt: item.prompt,
+    status: activeStatuses.has(item.status) ? "waiting" : item.status,
+    error: activeStatuses.has(item.status) ? "" : item.error || "",
+    startedAt: item.startedAt || null,
+    endedAt: activeStatuses.has(item.status) ? null : item.endedAt || null,
+  }));
+  const wasRunning =
+    state.runStatus === "running" ||
+    state.runStatus === "paused" ||
+    state.runStatus === "stopping";
+  return {
+    images: serializedImages,
+    promptsRaw: state.promptsRaw || "",
+    items: serializedItems,
+    runStatus: serializedItems.length > 0 ? "completed" : "idle",
+    runElapsedMs: wasRunning ? getTotalElapsedMs() : state.runElapsedMs || 0,
+    notice: wasRunning ? "" : state.notice || "",
+    savedAt: Date.now(),
+  };
+}
+
+async function persistWorkspaceNow() {
+  if (workspaceSaveTimer) {
+    clearTimeout(workspaceSaveTimer);
+    workspaceSaveTimer = null;
+  }
+  try {
+    const db = await openWorkspaceDb();
+    const snapshot = buildWorkspaceSnapshot();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(WORKSPACE_STORE, "readwrite");
+      tx.objectStore(WORKSPACE_STORE).put(snapshot, WORKSPACE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Non-fatal if browser blocks IndexedDB writes
+  }
+}
+
+function persistWorkspaceSoon() {
+  if (workspaceSaveTimer) clearTimeout(workspaceSaveTimer);
+  workspaceSaveTimer = setTimeout(() => {
+    workspaceSaveTimer = null;
+    persistWorkspaceNow();
+  }, 150);
+}
+
+async function clearWorkspaceStorage() {
+  if (workspaceSaveTimer) {
+    clearTimeout(workspaceSaveTimer);
+    workspaceSaveTimer = null;
+  }
+  try {
+    const db = await openWorkspaceDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(WORKSPACE_STORE, "readwrite");
+      tx.objectStore(WORKSPACE_STORE).delete(WORKSPACE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Ignore storage cleanup errors
+  }
+}
+
+async function loadWorkspace() {
+  try {
+    const db = await openWorkspaceDb();
+    const saved = await new Promise((resolve, reject) => {
+      const tx = db.transaction(WORKSPACE_STORE, "readonly");
+      const req = tx.objectStore(WORKSPACE_STORE).get(WORKSPACE_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    if (!saved) return;
+
+    const restoredImages = (Array.isArray(saved.images) ? saved.images : [])
+      .filter((img) => img && img.blob)
+      .map((img) => {
+        const mime = img.type || img.blob.type || "image/jpeg";
+        const file = new File([img.blob], img.name || "image.jpg", { type: mime });
+        return {
+          id: img.id,
+          file,
+          name: file.name,
+          type: mime,
+          url: URL.createObjectURL(file),
+        };
+      });
+
+    const imageById = new Map(restoredImages.map((img) => [img.id, img]));
+    state.images = restoredImages;
+    state.promptsRaw = typeof saved.promptsRaw === "string" ? saved.promptsRaw : "";
+    els.promptsInput.value = state.promptsRaw;
+
+    const restoredItems = (Array.isArray(saved.items) ? saved.items : []).map((item) => ({
+      sceneNumber: item.sceneNumber,
+      image: item.imageId ? imageById.get(item.imageId) || null : null,
+      prompt: item.prompt || "",
+      status: item.status || "waiting",
+      error: item.error || "",
+      startedAt: item.startedAt || null,
+      endedAt: item.endedAt || null,
+    }));
+
+    state.items = restoredItems;
+    state.runStatus = restoredItems.length > 0 ? saved.runStatus || "completed" : "idle";
+    state.runElapsedMs = Number.isFinite(saved.runElapsedMs) ? saved.runElapsedMs : 0;
+    state.runBaseElapsedMs = 0;
+    state.notice = typeof saved.notice === "string" ? saved.notice : "";
+  } catch {
+    // Ignore restore failure and start fresh
+  }
+}
 
 function formatDuration(ms) {
   const sec = Math.max(0, Math.floor(ms / 1000));
@@ -145,7 +300,10 @@ function updateTabStatusUi() {
   const isLocked = state.runStatus === "running" || state.runStatus === "paused" || state.runStatus === "stopping";
   if (isLocked && state.runTab?.projectId) {
     els.tabStatus.dataset.ok = "true";
-    els.tabStatus.textContent = `Running · ${state.runTab.projectId.slice(0, 8)}…`;
+    els.tabStatus.textContent =
+      state.runStatus === "stopping"
+        ? "Stopping…"
+        : `Running · ${state.runTab.projectId.slice(0, 8)}…`;
     return;
   }
   if (state.tab.projectId) {
@@ -302,15 +460,36 @@ function render() {
   }
 
   // Controls visibility
-  els.startBtn.disabled = isLocked || validationErrors.length > 0 || getDraftPairs().length === 0;
+  const failedCount = state.items.filter((x) => x.status === "failed").length;
+  const waitingCount = state.items.filter((x) => x.status === "waiting").length;
+  const hasExistingRun = state.items.length > 0;
+  const hasPartialRun = hasExistingRun && waitingCount > 0;
+  const hasOnlyFailed = hasExistingRun && waitingCount === 0 && failedCount > 0;
+
   els.startBtn.classList.toggle("hidden", isLocked);
+  els.startBtn.disabled =
+    isLocked ||
+    hasExistingRun ||
+    validationErrors.length > 0 ||
+    getDraftPairs().length === 0;
+  els.startBtn.title = hasExistingRun
+    ? "Batch already ran. Use Resume Remaining, Retry Failed, or Reset to start over."
+    : "";
+
+  els.resumeRemainingBtn.classList.toggle("hidden", isLocked || !hasPartialRun);
+  els.resumeRemainingBtn.textContent = `Resume Remaining (${waitingCount})`;
   els.pauseBtn.classList.toggle("hidden", !(state.runStatus === "running" || state.runStatus === "paused"));
   els.pauseBtn.textContent = state.runStatus === "paused" ? "Resume" : "Pause";
   els.stopBtn.classList.toggle("hidden", !isLocked);
+  els.stopBtn.disabled = state.runStatus === "stopping";
+  els.stopBtn.textContent = state.runStatus === "stopping" ? "Stopping…" : "Stop";
 
-  const failedCount = state.items.filter((x) => x.status === "failed").length;
   els.retryFailedBtn.classList.toggle("hidden", isLocked || failedCount === 0);
   els.retryFailedBtn.textContent = `Retry Failed (${failedCount})`;
+  els.retryFailedBtn.classList.toggle("btn-primary", hasOnlyFailed);
+  els.retryFailedBtn.classList.toggle("btn-secondary", !hasOnlyFailed);
+  els.resetBtn.disabled = isLocked;
+  els.resetBtn.classList.toggle("hidden", isLocked);
 
   // Notice bar
   if (state.notice) {
@@ -369,6 +548,7 @@ function render() {
         next.splice(Math.min(idx, next.length), 0, img);
         state.images = next;
         state.items = [];
+        persistWorkspaceSoon();
         render();
       });
     }
@@ -426,6 +606,7 @@ function render() {
       if (target) URL.revokeObjectURL(target.url);
       state.images = state.images.filter((x) => x.id !== id);
       state.items = [];
+      persistWorkspaceSoon();
       render();
     });
   });
@@ -447,14 +628,15 @@ function escapeHtml(str) {
 }
 
 function getTotalElapsedMs() {
+  const base = state.runBaseElapsedMs || 0;
   if (!state.runStartedAt) return state.runElapsedMs;
   if (state.runStatus === "paused" && state.pausedAt) {
-    return state.pausedAt - state.runStartedAt - state.pausedAccumMs;
+    return base + (state.pausedAt - state.runStartedAt - state.pausedAccumMs);
   }
   if (state.runStatus === "completed" || state.runStatus === "idle") {
     return state.runElapsedMs;
   }
-  return Date.now() - state.runStartedAt - state.pausedAccumMs;
+  return base + (Date.now() - state.runStartedAt - state.pausedAccumMs);
 }
 
 function startTicker() {
@@ -498,6 +680,7 @@ function addFiles(fileList) {
     naturalCollator.compare(a.name, b.name)
   );
   state.items = [];
+  persistWorkspaceSoon();
   render();
 }
 
@@ -524,7 +707,18 @@ async function sleepWithCancel(seconds) {
     if (state.runStatus === "stopping") return;
     state.delayRemainingSec = remaining;
     render();
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        stopWaiters = stopWaiters.filter((fn) => fn !== finish);
+        resolve();
+      };
+      const timer = setTimeout(finish, 1000);
+      stopWaiters.push(finish);
+    });
     remaining -= 1;
   }
   state.delayRemainingSec = 0;
@@ -537,6 +731,23 @@ async function ensureRunnerInjected(tabId) {
   });
 }
 
+async function cancelRunnerOnTab(tabId) {
+  if (!tabId) return;
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => {
+        if (window.__vibesBatchRunner && typeof window.__vibesBatchRunner.cancel === "function") {
+          return window.__vibesBatchRunner.cancel();
+        }
+        return null;
+      },
+    });
+  } catch {
+    // Tab may have been closed or navigated away
+  }
+}
+
 async function runStepOnTab(tabId, method, arg) {
   const results = await chrome.scripting.executeScript({
     target: { tabId },
@@ -545,9 +756,21 @@ async function runStepOnTab(tabId, method, arg) {
         const res = await window.__vibesBatchRunner[fnName](payload);
         return { ok: true, data: res };
       } catch (err) {
+        let errText = "";
+        if (typeof err?.message === "string" && err.message) {
+          errText = err.message;
+        } else if (err && typeof err === "object") {
+          try {
+            errText = JSON.stringify(err);
+          } catch {
+            errText = "Unexpected error";
+          }
+        } else {
+          errText = String(err || "Unexpected error");
+        }
         return {
           ok: false,
-          error: err?.message || String(err),
+          error: errText,
           code: err?.code || "UNKNOWN",
           fatal: Boolean(err?.fatal),
           transient: Boolean(err?.transient),
@@ -592,9 +815,22 @@ async function runWithRetry(fn, maxRetries) {
     try {
       return await fn();
     } catch (err) {
-      if (err.fatal || attempt >= maxRetries) throw err;
+      if (err.code === "CANCELLED" || err.fatal || attempt >= maxRetries || state.runStatus === "stopping") {
+        throw err;
+      }
       attempt += 1;
-      await new Promise((r) => setTimeout(r, 2000));
+      await new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          stopWaiters = stopWaiters.filter((fn) => fn !== finish);
+          resolve();
+        };
+        const timer = setTimeout(finish, 2000);
+        stopWaiters.push(finish);
+      });
     }
   }
 }
@@ -606,6 +842,7 @@ async function processSingleItem(item, tabId, projectId) {
   item.endedAt = null;
 
   let genAttempt = 0;
+  let transientAttempt = 0;
   const maxGenRetries = state.autoRetryGen;
 
   while (true) {
@@ -649,7 +886,8 @@ async function processSingleItem(item, tabId, projectId) {
           () => downloadViaBackground(completed.primaryDownloadUrl, filename),
           1
         );
-      } catch {
+      } catch (dlErr) {
+        if (dlErr.code === "CANCELLED") throw dlErr;
         await runWithRetry(
           () => downloadViaBackground(completed.fallbackVideoUrl, filename),
           1
@@ -659,22 +897,60 @@ async function processSingleItem(item, tabId, projectId) {
       item.status = "done";
       item.endedAt = Date.now();
       item.error = "";
+      persistWorkspaceSoon();
       render();
-      return;
+      return { ok: true };
     } catch (err) {
-      if (err.fatal) throw err;
+      if (err.code === "CANCELLED" || state.runStatus === "stopping") {
+        item.status = "waiting";
+        item.endedAt = null;
+        item.error = "";
+        persistWorkspaceSoon();
+        render();
+        return { ok: false, stopped: true };
+      }
+      if (err.code === "AUTH") throw err;
+
+      // Single transient / rate-limit failure: pause briefly and retry once before skipping
+      if ((err.transient || err.code === "RATE_LIMIT") && transientAttempt < 1 && state.runStatus !== "stopping") {
+        transientAttempt += 1;
+        const waitMs = err.code === "RATE_LIMIT" ? 8000 : 3000;
+        item.error = `Paused ${Math.round(waitMs / 1000)}s, retrying once (${err.message})`;
+        render();
+        await sleepWithCancel(Math.round(waitMs / 1000));
+        if (state.runStatus === "stopping") {
+          item.status = "waiting";
+          item.endedAt = null;
+          item.error = "";
+          persistWorkspaceSoon();
+          render();
+          return { ok: false, stopped: true };
+        }
+        continue;
+      }
+
       if (genAttempt < maxGenRetries && state.runStatus !== "stopping") {
         genAttempt += 1;
         item.error = `Retrying once (${err.message})`;
         render();
-        await new Promise((r) => setTimeout(r, 2500));
+        await sleepWithCancel(3);
+        if (state.runStatus === "stopping") {
+          item.status = "waiting";
+          item.endedAt = null;
+          item.error = "";
+          persistWorkspaceSoon();
+          render();
+          return { ok: false, stopped: true };
+        }
         continue;
       }
+
       item.status = "failed";
       item.endedAt = Date.now();
       item.error = err.message || "Generation failed.";
+      persistWorkspaceSoon();
       render();
-      return;
+      return { ok: false, code: err.code || "UNKNOWN", message: item.error };
     }
   }
 }
@@ -700,9 +976,15 @@ async function runBatch(onlyIndices = null) {
   state.runStartedAt = Date.now();
   state.pausedAccumMs = 0;
   state.pausedAt = null;
-  state.runElapsedMs = 0;
+  if (onlyIndices) {
+    state.runBaseElapsedMs = state.runElapsedMs;
+  } else {
+    state.runBaseElapsedMs = 0;
+    state.runElapsedMs = 0;
+  }
   updateTabStatusUi();
   startTicker();
+  persistWorkspaceNow();
   render();
 
   // Prevent Chrome Memory Saver from discarding the background vibes.ai tab mid-run
@@ -714,6 +996,7 @@ async function runBatch(onlyIndices = null) {
 
   try {
     await ensureRunnerInjected(targetTab.id);
+    await runStepOnTab(targetTab.id, "clearCancel", null);
   } catch (err) {
     try {
       await chrome.tabs.update(targetTab.id, { autoDiscardable: true });
@@ -722,11 +1005,13 @@ async function runBatch(onlyIndices = null) {
     state.runElapsedMs = getTotalElapsedMs();
     stopTicker();
     state.notice = `Could not access the vibes.ai tab: ${err.message}`;
+    persistWorkspaceNow();
     updateTabStatusUi();
     render();
     return;
   }
 
+  let consecutiveRateLimits = 0;
   for (let pos = 0; pos < targetIndices.length; pos++) {
     const idx = targetIndices[pos];
     const item = state.items[idx];
@@ -738,7 +1023,19 @@ async function runBatch(onlyIndices = null) {
 
     state.activeIndex = idx;
     try {
-      await processSingleItem(item, targetTab.id, targetTab.projectId);
+      const outcome = await processSingleItem(item, targetTab.id, targetTab.projectId);
+      if (outcome?.stopped) break;
+      if (outcome?.ok) {
+        consecutiveRateLimits = 0;
+      } else if (outcome?.code === "RATE_LIMIT") {
+        consecutiveRateLimits += 1;
+        if (consecutiveRateLimits >= 3) {
+          state.notice = `Stopped after 3 consecutive rate-limit responses: ${outcome.message}`;
+          break;
+        }
+      } else {
+        consecutiveRateLimits = 0;
+      }
     } catch (fatalErr) {
       item.status = "failed";
       item.endedAt = Date.now();
@@ -759,15 +1056,25 @@ async function runBatch(onlyIndices = null) {
     }
   }
 
+  const wasStopped = state.runStatus === "stopping";
   try {
     await chrome.tabs.update(targetTab.id, { autoDiscardable: true });
   } catch {}
+
+  if (wasStopped && (!state.notice || state.notice.startsWith("Stopping"))) {
+    const waitingCount = state.items.filter((x) => x.status === "waiting").length;
+    state.notice =
+      waitingCount > 0
+        ? `Stopped — ${waitingCount} scene(s) remaining and ready to resume.`
+        : "Stopped.";
+  }
 
   state.runElapsedMs = getTotalElapsedMs();
   state.activeIndex = -1;
   state.delayRemainingSec = 0;
   state.runStatus = "completed";
   stopTicker();
+  persistWorkspaceNow();
   updateTabStatusUi();
   render();
 }
@@ -794,34 +1101,40 @@ els.dropzone.addEventListener("drop", (e) => {
 els.sortNatural.addEventListener("click", () => {
   state.images = [...state.images].sort((a, b) => naturalCollator.compare(a.name, b.name));
   state.items = [];
+  persistWorkspaceSoon();
   render();
 });
 els.sortAZ.addEventListener("click", () => {
   state.images = [...state.images].sort((a, b) => a.name.localeCompare(b.name));
   state.items = [];
+  persistWorkspaceSoon();
   render();
 });
 els.sortZA.addEventListener("click", () => {
   state.images = [...state.images].sort((a, b) => b.name.localeCompare(a.name));
   state.items = [];
+  persistWorkspaceSoon();
   render();
 });
 els.clearImages.addEventListener("click", () => {
   state.images.forEach((img) => URL.revokeObjectURL(img.url));
   state.images = [];
   state.items = [];
+  persistWorkspaceSoon();
   render();
 });
 
 els.promptsInput.addEventListener("input", () => {
   state.promptsRaw = els.promptsInput.value;
   state.items = [];
+  persistWorkspaceSoon();
   render();
 });
 els.splitMode.addEventListener("change", () => {
   state.splitMode = els.splitMode.value;
   state.items = [];
   persistSettings();
+  persistWorkspaceSoon();
   render();
 });
 els.promptFileInput.addEventListener("change", async (e) => {
@@ -832,12 +1145,14 @@ els.promptFileInput.addEventListener("change", async (e) => {
   state.promptsRaw = text;
   state.items = [];
   e.target.value = "";
+  persistWorkspaceSoon();
   render();
 });
 els.clearPrompts.addEventListener("click", () => {
   els.promptsInput.value = "";
   state.promptsRaw = "";
   state.items = [];
+  persistWorkspaceSoon();
   render();
 });
 
@@ -856,6 +1171,7 @@ els.startNumberInput.addEventListener("input", () => {
   state.startNumber = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
   state.items = [];
   persistSettings();
+  persistWorkspaceSoon();
   render();
 });
 els.subfolderInput.addEventListener("input", () => {
@@ -879,6 +1195,12 @@ document.querySelectorAll(".seg-btn").forEach((btn) => {
 });
 
 els.startBtn.addEventListener("click", () => runBatch(null));
+els.resumeRemainingBtn.addEventListener("click", () => {
+  const indices = state.items
+    .map((item, idx) => (item.status === "waiting" ? idx : -1))
+    .filter((i) => i >= 0);
+  if (indices.length > 0) runBatch(indices);
+});
 els.pauseBtn.addEventListener("click", () => {
   if (state.runStatus === "running") {
     state.runStatus = "paused";
@@ -893,9 +1215,21 @@ els.pauseBtn.addEventListener("click", () => {
   render();
 });
 els.stopBtn.addEventListener("click", () => {
+  if (state.runStatus === "stopping") return;
+  const activeItem = state.activeIndex >= 0 ? state.items[state.activeIndex] : null;
+  const midScene =
+    activeItem &&
+    ["uploading", "generating", "downloading"].includes(activeItem.status);
+
   state.runStatus = "stopping";
-  const waiters = pauseWaiters.splice(0);
-  waiters.forEach((fn) => fn());
+  state.notice = midScene
+    ? "Stopping after the current scene finishes…"
+    : "Stopping…";
+  const pWaiters = pauseWaiters.splice(0);
+  pWaiters.forEach((fn) => fn());
+  const sWaiters = stopWaiters.splice(0);
+  sWaiters.forEach((fn) => fn());
+  updateTabStatusUi();
   render();
 });
 els.retryFailedBtn.addEventListener("click", () => {
@@ -903,6 +1237,78 @@ els.retryFailedBtn.addEventListener("click", () => {
     .map((item, idx) => (item.status === "failed" ? idx : -1))
     .filter((i) => i >= 0);
   if (indices.length > 0) runBatch(indices);
+});
+
+function disarmResetButton() {
+  if (resetArmedTimer) {
+    clearTimeout(resetArmedTimer);
+    resetArmedTimer = null;
+  }
+  els.resetBtn.textContent = "Reset";
+  els.resetBtn.classList.remove("btn-danger");
+  els.resetBtn.classList.add("btn-secondary");
+}
+
+function resetAll() {
+  disarmResetButton();
+  stopTicker();
+  state.images.forEach((img) => URL.revokeObjectURL(img.url));
+  state.images = [];
+  state.promptsRaw = "";
+  state.splitMode = "line";
+  state.prefix = "";
+  state.postfix = "";
+  state.startNumber = 1;
+  state.subfolder = "";
+  state.delaySeconds = 15;
+  state.autoRetryGen = 0;
+  state.runTab = null;
+  state.runStatus = "idle";
+  state.items = [];
+  state.runStartedAt = null;
+  state.runBaseElapsedMs = 0;
+  state.runElapsedMs = 0;
+  state.pausedAccumMs = 0;
+  state.pausedAt = null;
+  state.activeIndex = -1;
+  state.delayRemainingSec = 0;
+  state.dragFromIndex = null;
+  state.notice = "Reset complete — cleared images, prompts, queue, and saved settings.";
+
+  els.promptsInput.value = "";
+  els.imageInput.value = "";
+  els.promptFileInput.value = "";
+  els.prefixInput.value = "";
+  els.postfixInput.value = "";
+  els.startNumberInput.value = "1";
+  els.subfolderInput.value = "";
+  els.delayInput.value = "15";
+  els.splitMode.value = "line";
+  document.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.retry) === 0);
+  });
+
+  clearWorkspaceStorage();
+  if (chrome.storage?.local?.clear) {
+    chrome.storage.local.clear(() => {
+      updateTabStatusUi();
+      render();
+    });
+    return;
+  }
+  updateTabStatusUi();
+  render();
+}
+
+els.resetBtn.addEventListener("click", () => {
+  if (!resetArmedTimer) {
+    els.resetBtn.textContent = "Confirm Reset?";
+    els.resetBtn.classList.remove("btn-secondary");
+    els.resetBtn.classList.add("btn-danger");
+    resetArmedTimer = setTimeout(disarmResetButton, 4000);
+    return;
+  }
+  resetAll();
 });
 
 // Listen for active tab changes
@@ -917,6 +1323,7 @@ if (chrome.tabs?.onUpdated) {
 
 (async function init() {
   await loadSettings();
+  await loadWorkspace();
   await checkActiveTab();
   render();
 })();
