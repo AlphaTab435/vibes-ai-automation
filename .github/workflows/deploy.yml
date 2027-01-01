@@ -34,14 +34,51 @@ jobs:
         with:
           bun-version: "1.4.5"
 
-      - name: Install dependencies
-        run: bun install
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
 
       - name: Audit dependencies
         run: bun audit --audit-level=high
 
       - name: Build
         run: bun run build
+
+      - name: Verify build output and scan for stray secrets/files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -f dist/robots.txt
+          test -f dist/sitemap.xml
+          test -f dist/llms.txt
+          test -f dist/og-image.jpg
+          test -f dist/google7707db685444f6df.html
+          test -f dist/extension/manifest.json
+          test -f dist/extension/background.js
+          test -f dist/extension/vibes-runner.js
+          test -f dist/extension/sidepanel.html
+          test -f dist/extension/sidepanel.js
+          test -f dist/extension/icons/icon16.png
+          test -f dist/extension/icons/icon32.png
+          test -f dist/extension/icons/icon48.png
+          test -f dist/extension/icons/icon128.png
+
+          if [ -d dist/assets/aistudio ]; then
+            echo "ERROR: Temporary assets/aistudio directory found in dist/"
+            exit 1
+          fi
+
+          if find dist -maxdepth 3 \( -name ".env*" -o -name "*.har" \) | grep -q .; then
+            echo "ERROR: Environment or HAR capture file found in dist/"
+            exit 1
+          fi
+
+          if grep -rnIE '(AIza[0-9A-Za-z_-]{30,}|ghp_[0-9A-Za-z]{30,}|sk-[0-9A-Za-z]{32,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' dist/; then
+            echo "ERROR: Potential secret detected in dist/"
+            exit 1
+          fi
+
+          echo "Build verification and static safety checks passed."
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
