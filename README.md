@@ -64,3 +64,15 @@ Output is fixed to **720p · 9:16 · Clip #1 only**, run **1 video at a time**. 
 - No API keys, passwords, cookies, or personal tokens are requested, stored, or hardcoded.
 - All `vibes.ai` requests run same-origin inside your open tab using your existing Chrome session cookies (`credentials: "include"`).
 - No analytics or external servers—the extension only talks to `https://vibes.ai/*` and `https://*.fbcdn.net/*`.
+
+---
+
+## Author
+
+Built by **[Muhammad Tabish (AlphaTab435)](https://muhammadtabish.vercel.app/)** — free & open-source tool. Open for DevOps, backend & automation work.
+
+- **GitHub:** https://github.com/AlphaTab435/vibes-ai-automation
+- **Feedback / Issues:** https://github.com/AlphaTab435/vibes-ai-automation/issues
+- **LinkedIn:** https://www.linkedin.com/in/muhammad-tabish-248535212/
+- **Portfolio:** https://muhammadtabish.vercel.app/
+

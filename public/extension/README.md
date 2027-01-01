@@ -26,3 +26,13 @@ Hands-free sequential **720p · 9:16** image-to-video automation for `https://vi
 5. `GET /api/generation-batches/{batchId}/stream` (SSE primary) with `GET /api/sync` + `GET /api/projects/{projectId}/batches` fallback
 6. `PUT /api/generation-batches` (persists completion back to project)
 7. `GET /api/download/video?id={contentItemId}` (Clip #1 primary, raw `videoUrl` fallback)
+
+## Author
+
+Built by **[Muhammad Tabish (AlphaTab435)](https://muhammadtabish.vercel.app/)** — free & open-source tool. Open for DevOps, backend & automation work.
+
+- **GitHub:** https://github.com/AlphaTab435/vibes-ai-automation
+- **Feedback / Issues:** https://github.com/AlphaTab435/vibes-ai-automation/issues
+- **LinkedIn:** https://www.linkedin.com/in/muhammad-tabish-248535212/
+- **Portfolio:** https://muhammadtabish.vercel.app/
+
