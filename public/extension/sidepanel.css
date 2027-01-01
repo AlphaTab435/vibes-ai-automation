@@ -71,6 +71,92 @@ html, body {
   color: var(--success);
 }
 
+.author-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid #bfdbfe;
+  border-left: 3px solid var(--accent);
+  font-size: 11px;
+  color: #334155;
+  text-align: center;
+}
+
+.author-strip-top {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.author-strip-name {
+  font-size: 12px;
+  color: #0f172a;
+}
+
+.author-strip-name a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.author-strip-name a:hover {
+  text-decoration: underline;
+}
+
+.author-strip-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.author-strip-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.author-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.author-btn:hover {
+  background: #f1f5f9;
+}
+
+.author-btn-dark {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.author-btn-dark:hover {
+  background: #1e293b;
+}
+
+.author-btn-accent {
+  background: #eff6ff;
+  border-color: var(--accent);
+  color: #1d4ed8;
+}
+
+.author-btn-accent:hover {
+  background: #dbeafe;
+}
+
 .container {
   padding: 14px 16px 28px;
   display: flex;
@@ -529,3 +615,40 @@ html, body {
   align-items: center;
   gap: 6px;
 }
+
+.panel-footer {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.panel-footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.panel-footer a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.footer-credit a {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+

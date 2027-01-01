@@ -1,5 +1,7 @@
-import { Download, Loader2 } from 'lucide-react';
+import { Download, Github, Loader2 } from 'lucide-react';
 import type { AppTab } from '../types';
+
+const GITHUB_URL = 'https://github.com/AlphaTab435/vibes-ai-automation';
 
 interface TopBarProps {
   activeTab: AppTab;
@@ -17,7 +19,7 @@ const NAV_ITEMS: { id: AppTab; label: string }[] = [
 export function TopBar({ activeTab, onSelectTab, onDownloadZip, isZipping }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-8 px-6">
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-6 px-6">
         <button
           type="button"
           onClick={() => onSelectTab('queue')}
@@ -57,19 +59,31 @@ export function TopBar({ activeTab, onSelectTab, onDownloadZip, isZipping }: Top
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={onDownloadZip}
-          disabled={isZipping}
-          className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-blue-700 disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2"
-        >
-          {isZipping ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          ) : (
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          <span>{isZipping ? 'Packaging…' : 'Download ZIP'}</span>
-        </button>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 whitespace-nowrap shrink-0 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2"
+          >
+            <Github className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>GitHub</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={onDownloadZip}
+            disabled={isZipping}
+            className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-blue-700 disabled:opacity-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-2"
+          >
+            {isZipping ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{isZipping ? 'Packaging…' : 'Download ZIP'}</span>
+          </button>
+        </div>
       </div>
     </header>
   );

@@ -374,6 +374,60 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
         </div>
       </div>
 
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-blue-200 border-l-4 border-l-blue-600 bg-white px-5 py-3.5">
+        <div>
+          <div className="text-sm font-bold text-slate-900">
+            Built by{' '}
+            <a
+              href="https://muhammadtabish.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              Muhammad Tabish (AlphaTab435)
+            </a>
+          </div>
+          <p className="mt-0.5 text-xs text-slate-600">
+            Free &amp; open-source tool. Open for DevOps, backend &amp; automation work — star the repo or send feature requests.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="https://github.com/AlphaTab435/vibes-ai-automation"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap"
+          >
+            Star on GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/muhammad-tabish-248535212/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center rounded-md border border-blue-600 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 whitespace-nowrap"
+          >
+            Hire / LinkedIn
+          </a>
+          <a
+            href="https://muhammadtabish.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap"
+          >
+            Portfolio
+          </a>
+          <a
+            href="https://github.com/AlphaTab435/vibes-ai-automation/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap"
+          >
+            Feedback / Issues
+          </a>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_1fr]">
         {/* Left column: Batch Inputs & Output Settings */}
         <div className="space-y-5">

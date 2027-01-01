@@ -1,9 +1,11 @@
 # Vibes Batch
 
-> Free, open-source Chrome extension (Manifest V3, v1.0.6) to automate bulk 720p (9:16) image-to-video generation and batch downloads on Meta Vibes (vibes.ai).
+> Free, open-source Chrome extension (Manifest V3, v1.0.9) to automate bulk 720p (9:16) image-to-video generation and batch downloads on Meta Vibes (vibes.ai).
 
 - Website & Interactive Preview: https://alphatab435.github.io/vibes-ai-automation/
 - Source Repository: https://github.com/AlphaTab435/vibes-ai-automation
+- Issues & Feature Requests: https://github.com/AlphaTab435/vibes-ai-automation/issues
+- Author: Muhammad Tabish (AlphaTab435) — Portfolio: https://muhammadtabish.vercel.app/ · LinkedIn: https://www.linkedin.com/in/muhammad-tabish-248535212/
 - Extension Folder (Load Unpacked in Chrome): `public/extension/`
 
 ## Key Features

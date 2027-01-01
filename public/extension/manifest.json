@@ -1,7 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Vibes Batch — Image to Video",
-  "version": "1.0.6",
+  "version": "1.0.9",
+  "author": "Muhammad Tabish (AlphaTab435)",
+  "homepage_url": "https://github.com/AlphaTab435/vibes-ai-automation",
   "description": "Hands-free sequential 720p image-to-video batch runner for vibes.ai with fixed scene numbering and custom file naming.",
   "permissions": [
     "sidePanel",
