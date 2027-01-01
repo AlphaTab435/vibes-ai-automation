@@ -5,7 +5,7 @@ const GITHUB_URL = 'https://github.com/AlphaTab435/vibes-ai-automation';
 const FAQS = [
   {
     q: 'Is Vibes Batch free and open source?',
-    a: 'Yes. Vibes Batch is a free, open-source Manifest V3 Chrome extension with full source code available on GitHub and inside the Extension Files tab. You install it unpacked in Chrome with no subscription, license key, or account signup.',
+    a: 'Yes. Vibes Batch is a free, open-source Manifest V3 Chrome extension with full source code available on GitHub. You install it unpacked in Chrome with no subscription, license key, or account signup.',
   },
   {
     q: 'Does it require an API key or store my vibes.ai cookies?',

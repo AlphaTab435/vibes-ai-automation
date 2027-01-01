@@ -11,18 +11,17 @@ interface TopBarProps {
 }
 
 const NAV_ITEMS: { id: AppTab; label: string }[] = [
-  { id: 'queue', label: 'Queue' },
-  { id: 'files', label: 'Extension Files' },
-  { id: 'install', label: 'Install Guide' },
+  { id: 'overview', label: 'Overview' },
+  { id: 'preview', label: 'Preview' },
 ];
 
 export function TopBar({ activeTab, onSelectTab, onDownloadZip, isZipping }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-6 px-6">
+      <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-6 px-6">
         <button
           type="button"
-          onClick={() => onSelectTab('queue')}
+          onClick={() => onSelectTab('overview')}
           className="inline-flex items-center gap-2 font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 focus-visible:outline-offset-4 rounded"
         >
           <img

@@ -39,7 +39,7 @@ export interface BatchSettings {
   splitMode: SplitMode;
 }
 
-export type AppTab = 'queue' | 'files' | 'install';
+export type AppTab = 'overview' | 'preview';
 
 export interface ExtensionFileEntry {
   path: string;

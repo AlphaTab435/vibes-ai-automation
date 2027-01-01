@@ -11,7 +11,6 @@ import {
   Upload,
 } from 'lucide-react';
 import type { BatchImage, BatchSettings, QueueRow, RowStatus, SortMode, SplitMode } from '../types';
-import { OverviewFaqSection } from './OverviewFaqSection';
 import {
   buildFilename,
   formatDuration,
@@ -354,78 +353,13 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 text-balance">
-            Batch Queue Workbench
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Test your pairing, sorting, naming rules, and fixed scene numbering here — then grab the unpacked Chrome extension ZIP for live runs on vibes.ai.
-          </p>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-slate-500 shrink-0">
-          <span>720p</span>
-          <span aria-hidden="true">·</span>
-          <span>9:16</span>
-          <span aria-hidden="true">·</span>
-          <span>Clip #1 only</span>
-          <span aria-hidden="true">·</span>
-          <span>1 at a time</span>
-        </div>
-      </div>
-
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-blue-200 border-l-4 border-l-blue-600 bg-white px-5 py-3.5">
-        <div>
-          <div className="text-sm font-bold text-slate-900">
-            Built by{' '}
-            <a
-              href="https://muhammadtabish.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-600 hover:underline"
-            >
-              Muhammad Tabish (AlphaTab435)
-            </a>
-          </div>
-          <p className="mt-0.5 text-xs text-slate-600">
-            Free &amp; open-source tool. Open for DevOps, backend &amp; automation work — star the repo or send feature requests.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href="https://github.com/AlphaTab435/vibes-ai-automation"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap"
-          >
-            Star on GitHub
-          </a>
-          <a
-            href="https://www.linkedin.com/in/muhammad-tabish-248535212/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center rounded-md border border-blue-600 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 whitespace-nowrap"
-          >
-            Hire / LinkedIn
-          </a>
-          <a
-            href="https://muhammadtabish.vercel.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap"
-          >
-            Portfolio
-          </a>
-          <a
-            href="https://github.com/AlphaTab435/vibes-ai-automation/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap"
-          >
-            Feedback / Issues
-          </a>
-        </div>
+      <div className="mb-6">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+          Interactive Queue Preview
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Local dry-run simulator to test pairing, sorting, naming rules, and fixed scene numbering before running live inside vibes.ai.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_1fr]">
@@ -1004,8 +938,6 @@ export function QueueWorkbench({ onDownloadZip }: QueueWorkbenchProps) {
           </div>
         </div>
       </div>
-
-      <OverviewFaqSection />
     </div>
   );
 }
